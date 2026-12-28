@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="auth">
+  <h1>Sign up</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Account banayein</button></form>
+  <p>Pehle se account hai? <a href="{% url 'login' %}">Login</a></p>
+</main>
+{% endblock %}

@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f5f6fa; color: #1c1e26; }
+button { border: 0; border-radius: 8px; padding: 10px 16px; background: #4f46e5; color: #fff; cursor: pointer; }
+button:disabled { opacity: .5; }
+button.plain { background: none; color: inherit; padding: 6px; }
+.auth { max-width: 360px; margin: 40px auto; background: #fff; padding: 24px; border-radius: 12px; }
+.auth input { width: 100%; padding: 8px; }
+.app { display: flex; height: 100vh; height: 100dvh; }
+aside { width: 240px; background: #1c1e26; color: #fff; padding: 12px; display: flex; flex-direction: column; }
+aside ul { list-style: none; padding: 0; flex: 1; overflow-y: auto; }
+aside li { display: flex; border-radius: 8px; }
+aside li.active { background: #343746; }
+.title { flex: 1; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+main { flex: 1; display: flex; flex-direction: column; padding: 16px; min-width: 0; min-height: 0; }
+#messages { flex: 1; overflow-y: auto; }
+.msg { max-width: 760px; width: fit-content; padding: 10px 14px; border-radius: 12px; margin: 8px 0; overflow-wrap: anywhere; }
+.msg.user { background: #4f46e5; color: #fff; margin-left: auto; white-space: pre-wrap; }
+.msg.model { background: #fff; max-width: min(760px, 100%); }
+.msg pre { background: #1c1e26; color: #f5f6fa; padding: 12px; border-radius: 8px; overflow-x: auto; }
+.msg table { border-collapse: collapse; display: block; overflow-x: auto; }
+.msg td, .msg th { border: 1px solid #ccc; padding: 4px 8px; }
+#composer { display: flex; gap: 8px; align-items: center; }
+#composer textarea { flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font: inherit; resize: none; }
+.attach { cursor: pointer; font-size: 22px; }
+@media (max-width: 640px) {
+  .app { flex-direction: column; }
+  aside { width: 100%; max-height: 28%; }
+  aside ul { margin: 6px 0; }
+}
