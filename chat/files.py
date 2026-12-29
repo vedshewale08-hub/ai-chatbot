@@ -13,7 +13,7 @@ IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
 def read_upload(upload):
     """Message model ke fields wapas karta hai."""
     if upload.size > MAX_SIZE:
-        raise ValidationError({"detail": "File 5 MB se chhoti honi chahiye."})
+        raise ValidationError({"detail": "Please choose a file smaller than 5 MB."})
     name = Path(upload.name).name[:200]
     ext = Path(name).suffix.lower()
 
@@ -28,15 +28,15 @@ def read_upload(upload):
                 if len(text) >= MAX_CHARS:
                     break
         except Exception:
-            raise ValidationError({"detail": "PDF read nahi ho payi."})
+            raise ValidationError({"detail": "We couldn't read this PDF."})
     elif ext in TEXT_TYPES:
         text = upload.read().decode("utf-8", errors="replace")
     else:
-        raise ValidationError({"detail": "Ye file type supported nahi hai."})
+        raise ValidationError({"detail": "This file type isn't supported."})
 
     text = text.replace("\x00", "").strip()
     if not text:
-        raise ValidationError({"detail": "File me text nahi mila (scanned PDF ho sakti hai)."})
+        raise ValidationError({"detail": "No text found in this file. It may be a scanned PDF."})
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + "\n[File lambi hai, baaki hissa kaat diya gaya]"
     return {"file_name": name, "file_text": text}

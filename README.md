@@ -1,4 +1,4 @@
-# Smart AI Chatbot (Django + DRF + SQL + Gemini)
+# Personal Assistant (Django + DRF + SQL + Gemini)
 
 ## Features
 - Signup/login, har user ki alag chat history (SQL database)

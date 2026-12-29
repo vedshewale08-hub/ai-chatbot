@@ -1,27 +1,57 @@
 {% extends "base.html" %}
 {% load static %}
 {% block body %}
+<div id="stars" aria-hidden="true"></div>
 <div class="app">
   <aside>
-    <button id="new-chat">+ New chat</button>
+    <div class="row"><span class="logo">PA</span><b class="grow">Personal Assistant</b>
+      <button class="icon" id="search-btn" data-icon="search" aria-label="Search chats"></button>
+      <button class="icon" id="collapse" data-icon="panel" aria-label="Close sidebar"></button></div>
+    <button class="item" id="new-chat" data-icon="edit">New chat</button>
+    <button class="item" id="library-btn" data-icon="grid">Library</button>
+    <input id="search" type="search" placeholder="Search chats" hidden>
+    <small>Recents</small>
     <ul id="chats"></ul>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
-      <button class="plain">Logout ({{ user.username }})</button>
-    </form>
+    <div id="account-menu" class="menu" hidden>
+      <button class="item" data-panel="profile" data-icon="user">Profile</button>
+      <button class="item" data-panel="settings" data-icon="gear">Settings</button>
+      <button class="item" data-panel="developer" data-icon="code">Developer details</button>
+      <button class="item" data-panel="sessions" data-icon="screen">Sessions</button>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="item" data-icon="out">Log out</button></form>
+    </div>
+    <div class="row"><span class="logo avatar">{{ name|first }}</span><b class="grow">{{ name }}</b>
+      <button class="icon" id="account" data-icon="gear" aria-label="Account menu"></button></div>
   </aside>
   <main>
+    <header><button class="icon" id="open-side" data-icon="panel" aria-label="Open sidebar"></button></header>
+    <div id="hero"><h1 id="greeting" data-name="{{ name }}"></h1></div>
     <div id="messages" aria-live="polite"></div>
     <p id="status" role="status"></p>
     <form id="composer">
-      <label class="attach" title="File jodein">📎<input type="file" id="file" hidden
-        accept=".txt,.md,.csv,.json,.py,.js,.html,.css,.sql,.java,.c,.cpp,.pdf,.png,.jpg,.jpeg,.webp"></label>
-      <textarea id="text" rows="2" placeholder="Kuch bhi poochhein..." aria-label="Message"></textarea>
-      <button id="send">Send</button>
+      <button type="button" id="file-chip" class="pill" hidden></button>
+      <label class="icon" data-icon="plus" title="Attach a file"><input type="file" id="file" hidden accept=".txt,.md,.csv,.json,.py,.js,.html,.css,.sql,.java,.c,.cpp,.pdf,.png,.jpg,.jpeg,.webp"></label>
+      <textarea id="text" rows="1" placeholder="Ask your personal assistant" aria-label="Message"></textarea>
+      <button type="button" id="picker" class="pill"></button>
+      <div id="picker-menu" class="menu" hidden></div>
+      <button type="button" id="mic" class="icon" data-icon="mic" aria-label="Dictate"></button>
+      <button type="button" id="talk" class="icon solid" data-icon="wave" aria-label="Voice chat"></button>
+      <button id="send" class="icon solid" data-icon="up" aria-label="Send" hidden></button>
     </form>
-    <small>AI galti kar sakta hai. Personal ya sensitive jaankari na bhejein.</small>
+    <div id="chips"><button class="pill">Help me write</button><button class="pill">Explain a topic</button><button class="pill">Plan my day</button></div>
+    <small class="note">Personal Assistant is AI and can make mistakes. Please double-check responses.</small>
   </main>
 </div>
+<div id="voice" hidden><div class="orb" id="orb"></div><p id="state"></p><button class="icon" id="end" data-icon="x" aria-label="End voice chat"></button></div>
+<dialog id="profile"><h2>Profile</h2><p><b>{{ name }}</b><br>{{ user.username }}</p><p>Member since {{ user.date_joined|date:"d M Y" }}</p><form method="dialog"><button class="pill">Close</button></form></dialog>
+<dialog id="settings"><h2>Settings</h2>
+  <label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
+  <label>Voice language <select id="lang"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="mr-IN">Marathi</option></select></label>
+  <label><input type="checkbox" id="enter"> Press Enter to send</label><form method="dialog"><button class="pill">Done</button></form></dialog>
+<dialog id="developer"><h2>Developer details</h2><p>Built by Ved Shewale with Django, DRF, SQL and JavaScript.</p><p>Answers come from Google Gemini through its API. Flash-Lite is faster; 3.8 Flash is stronger for harder questions. More thinking takes longer.</p><p><a href="https://github.com/vedshewale08-hub/ai-chatbot" target="_blank" rel="noopener">Code on GitHub</a></p><form method="dialog"><button class="pill">Close</button></form></dialog>
+<dialog id="sessions"><h2>Sessions</h2><ul id="session-list"></ul><button class="pill" id="end-others">Log out other devices</button><form method="dialog"><button class="pill">Close</button></form></dialog>
+<dialog id="library"><h2>Library</h2><ul id="file-list"></ul><form method="dialog"><button class="pill">Close</button></form></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script src="{% static 'app.js' %}"></script>
+<script src="{% static 'recorder.js' %}?v=9"></script>
+<script src="{% static 'app.js' %}?v=9"></script>
 {% endblock %}

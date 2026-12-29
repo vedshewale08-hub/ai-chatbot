@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block body %}
 <main class="auth">
-  <h1>Sign up</h1>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Account banayein</button></form>
-  <p>Pehle se account hai? <a href="{% url 'login' %}">Login</a></p>
+  <div class="orb"></div>
+  <h1>Create your account</h1>
+  <p>Personal Assistant</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<p class="hint">Password: 10+ characters with uppercase, lowercase, number and symbol.</p><button class="primary">Create account</button></form>
+  <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
 </main>
 {% endblock %}

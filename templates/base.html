@@ -3,8 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Smart AI Chatbot</title>
-  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <title>Personal Assistant</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="{% static 'style.css' %}?v=9">
+  <script>
+    const t = localStorage.getItem("theme") || "dark";
+    document.documentElement.dataset.theme = t !== "system" ? t : matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  </script>
 </head>
 <body>{% block body %}{% endblock %}</body>
 </html>

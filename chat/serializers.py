@@ -12,4 +12,4 @@ class ConversationSerializer(serializers.ModelSerializer):
 class MessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Message
-        fields = ["id", "role", "content", "file_name", "created_at"]
+        fields = ["id", "role", "content", "file_name", "created_at", "feedback"]

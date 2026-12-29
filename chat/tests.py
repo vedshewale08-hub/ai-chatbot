@@ -1,3 +1,4 @@
+import json
 from unittest.mock import Mock, patch
 
 from django.contrib.auth.models import User
@@ -10,10 +11,11 @@ from .models import Conversation, Message
 
 def fake_response(status=200, text="Namaste"):
     body = {"candidates": [{"content": {"parts": [{"text": text}]}}]}
-    return Mock(status_code=status, json=Mock(return_value=body))
+    data = b"data: " + json.dumps(body).encode()
+    return Mock(status_code=status, iter_lines=Mock(return_value=[data]))
 
 
-@override_settings(GEMINI_API_KEY="test", ENABLE_CODE_EXECUTION=True, ENABLE_SEARCH=False)
+@override_settings(GEMINI_API_KEY="test", ENABLE_SEARCH=True)
 class ChatTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -26,13 +28,13 @@ class ChatTests(TestCase):
     def test_question_and_answer_saved(self, post):
         response = self.client.post(self.url, {"content": "Hello"})
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json()["answer"]["content"], "Namaste")
+        self.assertIn(b"Namaste", b"".join(response.streaming_content))
         self.assertEqual(Message.objects.count(), 2)
 
     @patch("chat.ai.requests.post", return_value=fake_response())
     def test_file_text_stays_in_context(self, post):
         upload = SimpleUploadedFile("marks.csv", b"name,marks\nA,90")
-        self.client.post(self.url, {"content": "Summary", "file": upload})
+        b"".join(self.client.post(self.url, {"content": "Summary", "file": upload}).streaming_content)
         self.client.post(self.url, {"content": "Aur batao"})
         self.assertIn("A,90", str(post.call_args.kwargs["json"]["contents"]))
 
@@ -67,3 +69,40 @@ class ChatTests(TestCase):
         self.client.logout()
         self.assertEqual(self.client.get("/signup/").status_code, 200)
         self.assertEqual(self.client.get("/accounts/login/").status_code, 200)
+
+    def test_signup_needs_email_and_strong_password(self):
+        self.client.logout()
+        def signup(email, password):
+            return self.client.post("/signup/", {"username": email, "password1": password, "password2": password})
+        self.assertEqual(signup("notanemail", "Str0ng!Pass99").status_code, 200)
+        self.assertEqual(signup("a@example.com", "weakpassword").status_code, 200)
+        self.assertEqual(signup("A@Example.com", "Str0ng!Pass99").status_code, 302)
+        self.client.logout()
+        login = self.client.post("/accounts/login/", {"username": "a@example.com", "password": "Str0ng!Pass99"})
+        self.assertEqual(login.status_code, 302)
+
+    def test_sessions_list_and_log_out_others(self):
+        other = self.client_class()
+        other.force_login(self.user)
+        self.client.get("/")
+        self.assertEqual(len(self.client.get("/api/sessions/").json()), 2)
+        self.assertEqual(self.client.delete("/api/sessions/").status_code, 204)
+        self.assertEqual(len(self.client.get("/api/sessions/").json()), 1)
+
+    @patch("chat.ai.requests.post", return_value=fake_response(text="hello there"))
+    def test_voice_is_transcribed(self, post):
+        audio = SimpleUploadedFile("voice.wav", b"RIFF0000WAVE")
+        response = self.client.post("/api/transcribe/", {"audio": audio})
+        self.assertEqual(response.json()["text"], "hello there")
+
+    @patch("chat.ai.requests.post")
+    def test_regenerate_and_feedback(self, post):
+        post.side_effect = lambda *a, **k: fake_response(text="again")
+        for data in ({"content": "Hi"}, {"regenerate": "1"}):
+            b"".join(self.client.post(self.url, data).streaming_content)
+        messages = self.client.get(self.url).json()
+        self.assertEqual([m["role"] for m in messages], ["user", "model"])
+        url = f"/api/messages/{messages[1]['id']}/"
+        response = self.client.patch(url, "value=1", content_type="application/x-www-form-urlencoded")
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(self.client.get(self.url).json()[1]["feedback"], 1)

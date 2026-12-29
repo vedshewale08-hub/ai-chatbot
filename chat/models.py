@@ -25,6 +25,7 @@ class Message(models.Model):
     file_name = models.CharField(max_length=200, blank=True)
     file_text = models.TextField(blank=True)
     image = models.BinaryField(null=True, blank=True)
+    feedback = models.SmallIntegerField(default=0)
     image_type = models.CharField(max_length=30, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
