@@ -89,6 +89,8 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 ENABLE_CODE_EXECUTION = flag("ENABLE_CODE_EXECUTION", "True")
 ENABLE_SEARCH = flag("ENABLE_SEARCH")

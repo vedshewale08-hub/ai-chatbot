@@ -6,7 +6,7 @@ const ICONS = {
   plus: "M12 5v14M5 12h14", mic: "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3",
   wave: "M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2", up: "M12 19V5M6 11l6-6 6 6", stop: "M7 7h10v10H7z",
   x: "M6 6l12 12M18 6 6 18", down: "M6 9l6 6 6-6", user: "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21a8 8 0 0 1 16 0",
-  gear: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M7 15v4", code: "M8 7l-5 5 5 5M16 7l5 5-5 5",
+  check: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6", gear: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M7 15v4", code: "M8 7l-5 5 5 5M16 7l5 5-5 5",
   screen: "M3 4h18v12H3zM8 20h8", out: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
   like: "M7 11v9H4v-9zM7 11l4-8c2 0 3 1 2 4l-1 3h7l-2 10H7", dislike: "M7 13V4H4v9zM7 13l4 8c2 0 3-1 2-4l-1-3h7L17 4H7",
   redo: "M20 11a8 8 0 1 0-2 6M20 4v7h-7", copy: "M9 9h11v11H9zM5 15H4V4h11v1", sound: "M4 9v6h4l5 4V5L8 9zM17 8a6 6 0 0 1 0 8",
@@ -28,12 +28,21 @@ const run = (task) => Promise.resolve().then(task).catch((e) => { $("status").te
 
 let chatId = null, chats = [], controller = null, talking = false, listening = false;
 
+// Markdown ko saaf HTML banao (live jawab me bhi)
+function render(node, content) {
+  node.innerHTML = DOMPurify.sanitize(marked.parse(content, { breaks: true }), { FORBID_TAGS: ["img", "style", "form"] });
+  node.querySelectorAll("table").forEach((table) => {
+    const wrap = el("div", { className: "table" });
+    table.replaceWith(wrap);
+    wrap.append(table);
+  });
+}
+
 function showMessage(msg) {
   const box = el("div", { className: "msg " + msg.role });
   const body = el("div", { className: "body" });
-  if (msg.role === "model" && window.marked && window.DOMPurify) {
-    body.innerHTML = DOMPurify.sanitize(marked.parse(msg.content), { FORBID_TAGS: ["img", "style", "form"] });
-  } else body.textContent = msg.content + (msg.file_name ? `\n📎 ${msg.file_name}` : "");
+  if (msg.role === "model") render(body, msg.content);
+  else body.textContent = msg.content + (msg.file_name ? `\n📎 ${msg.file_name}` : "");
   const time = el("time", { textContent: new Date(msg.created_at || Date.now()).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) });
   box.append(body);
   if (msg.role === "model" && msg.id) box.append(actions(msg, time)); else box.append(time);
@@ -69,6 +78,18 @@ function actions(msg, time) {
     setTimeout(() => { $("status").textContent = ""; }, 1500);
   });
   add("sound", "Read aloud", () => (speechSynthesis.speaking ? speechSynthesis.cancel() : speak(msg.content)));
+  add("check", "Double-check with another model", async (button) => {
+    button.disabled = true;
+    $("status").textContent = "Double-checking…";
+    try {
+      const data = await api(`/api/messages/${msg.id}/check/`, { method: "POST", body: new URLSearchParams({ model: choice.model }) });
+      bar.parentElement.querySelector(".review")?.remove();
+      bar.after(el("div", { className: "review", textContent: `${data.model}: ${data.text}` }));
+      $("status").textContent = "";
+    } finally {
+      button.disabled = false;
+    }
+  });
   bar.append(time);
   return bar;
 }
@@ -180,7 +201,10 @@ async function send(regenerate = false) {
     old?.remove();
     dots.remove();
     const box = showMessage(data.answer);
-    if (data.used) box.querySelector(".actions").append(el("small", { textContent: MODELS[data.used] || data.used }));
+    if (data.used) {
+      const note = data.used === form.get("model") ? "" : " (selected model unavailable)";
+      box.querySelector(".actions").append(el("small", { textContent: (MODELS[data.used] || data.used) + note }));
+    }
     if (talking) speak(data.answer.content);
     await loadChats();
   } catch (error) {
@@ -214,7 +238,7 @@ async function readStream(res, box) {
       if (data.answer) return data;
       text += data.text;
       box.classList.remove("typing");
-      box.textContent = text;
+      render(box, text);
       box.scrollIntoView({ block: "end" });
     }
   }
@@ -222,10 +246,10 @@ async function readStream(res, box) {
 }
 
 // Model aur thinking menu
-const MODELS = { "gemini-3.5-flash-lite": "Flash-Lite", "gemini-3.8-flash": "3.8 Flash" };
+const MODELS = JSON.parse($("models").textContent);
 const LEVELS = { minimal: "Instant", low: "Light", medium: "Balanced", high: "Deep" };
 const choice = { model: localStorage.getItem("model"), level: localStorage.getItem("level") };
-if (!MODELS[choice.model]) choice.model = "gemini-3.5-flash-lite";
+if (!MODELS[choice.model]) choice.model = Object.keys(MODELS)[0];
 if (!LEVELS[choice.level]) choice.level = "minimal";
 function drawPicker() {
   $("picker").innerHTML = `${MODELS[choice.model]} · ${LEVELS[choice.level]} ${icon("down")}`;

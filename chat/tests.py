@@ -16,6 +16,7 @@ def fake_response(status=200, text="Namaste"):
 
 
 @override_settings(GEMINI_API_KEY="test", ENABLE_SEARCH=True)
+@override_settings(GROQ_API_KEY="", OPENROUTER_API_KEY="")
 class ChatTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -106,3 +107,17 @@ class ChatTests(TestCase):
         response = self.client.patch(url, "value=1", content_type="application/x-www-form-urlencoded")
         self.assertEqual(response.status_code, 204)
         self.assertEqual(self.client.get(self.url).json()[1]["feedback"], 1)
+
+    @override_settings(GROQ_API_KEY="g", GEMINI_API_KEY="x")
+    @patch("chat.ai.requests.post")
+    def test_groq_model_and_double_check(self, post):
+        line = b'data: {"choices":[{"delta":{"content":"from groq"}}]}'
+        post.return_value = Mock(status_code=200, iter_lines=Mock(return_value=[line, b"data: [DONE]"]))
+        data = {"content": "Hi", "model": "openai/gpt-oss-120b"}
+        b"".join(self.client.post(self.url, data).streaming_content)
+        answer = self.client.get(self.url).json()[1]
+        self.assertEqual(answer["content"], "from groq")
+        self.assertIn("api.groq.com", post.call_args.args[0])
+        post.return_value = fake_response(text="Looks correct")
+        response = self.client.post(f"/api/messages/{answer['id']}/check/", {"model": "openai/gpt-oss-120b"})
+        self.assertEqual(response.json()["text"], "Looks correct")

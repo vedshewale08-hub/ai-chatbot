@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load static %}
 {% block body %}
+{{ models|json_script:"models" }}
 <div id="stars" aria-hidden="true"></div>
 <div class="app">
   <aside>
-    <div class="row"><span class="logo">PA</span><b class="grow">Personal Assistant</b>
+    <div class="row"><img class="logo" src="{% static 'icon.svg' %}" alt=""><b class="grow">Personal Assistant</b>
       <button class="icon" id="search-btn" data-icon="search" aria-label="Search chats"></button>
       <button class="icon" id="collapse" data-icon="panel" aria-label="Close sidebar"></button></div>
     <button class="item" id="new-chat" data-icon="edit">New chat</button>
@@ -47,11 +48,11 @@
   <label>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
   <label>Voice language <select id="lang"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="mr-IN">Marathi</option></select></label>
   <label><input type="checkbox" id="enter"> Press Enter to send</label><form method="dialog"><button class="pill">Done</button></form></dialog>
-<dialog id="developer"><h2>Developer details</h2><p>Built by Ved Shewale with Django, DRF, SQL and JavaScript.</p><p>Answers come from Google Gemini through its API. Flash-Lite is faster; 3.8 Flash is stronger for harder questions. More thinking takes longer.</p><p><a href="https://github.com/vedshewale08-hub/ai-chatbot" target="_blank" rel="noopener">Code on GitHub</a></p><form method="dialog"><button class="pill">Close</button></form></dialog>
+<dialog id="developer"><h2>Developer details</h2><p>Built by Ved Shewale with Django, DRF, SQL and JavaScript.</p><p>Answers come from Gemini, Groq or OpenRouter models through their APIs. If one is unavailable, another replies. More thinking takes longer.</p><p><a href="https://github.com/vedshewale08-hub/ai-chatbot" target="_blank" rel="noopener">Code on GitHub</a></p><form method="dialog"><button class="pill">Close</button></form></dialog>
 <dialog id="sessions"><h2>Sessions</h2><ul id="session-list"></ul><button class="pill" id="end-others">Log out other devices</button><form method="dialog"><button class="pill">Close</button></form></dialog>
 <dialog id="library"><h2>Library</h2><ul id="file-list"></ul><form method="dialog"><button class="pill">Close</button></form></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
-<script src="{% static 'recorder.js' %}?v=9"></script>
-<script src="{% static 'app.js' %}?v=9"></script>
+<script src="{% static 'vendor/marked.min.js' %}"></script>
+<script src="{% static 'vendor/purify.min.js' %}"></script>
+<script src="{% static 'recorder.js' %}?v=11"></script>
+<script src="{% static 'app.js' %}?v=11"></script>
 {% endblock %}

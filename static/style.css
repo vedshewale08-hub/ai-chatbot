@@ -1,7 +1,7 @@
 :root{--bg:#101011;--side:#1f1f20;--box:#1e1f20;--hover:#ffffff14;--ink:#e6e6e6;--mute:#9a9a9e;--glow:#08306b99;color-scheme:dark}
 :root[data-theme="light"]{--bg:#fff;--side:#f0f4f9;--box:#f0f4f9;--hover:#0000000f;--ink:#1f1f1f;--mute:#5f6368;--glow:#c9dcff99;color-scheme:light}
 *{box-sizing:border-box;scrollbar-width:none}::-webkit-scrollbar{display:none}[hidden]{display:none!important}
-body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+body{margin:0;height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}:focus-visible{outline:2px solid #6ea8ff}
 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -58,3 +58,12 @@ dialog .pill{background:var(--hover)}select{background:var(--bg);border-radius:8
 @media(max-width:700px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:7}aside.open{display:flex}.closed aside.open{display:flex}#open-side{visibility:visible}#text{flex-basis:100%;order:-1}#picker{margin-left:auto}#chats .icon{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .row b.grow{font-size:.88rem}
+.review{margin-top:6px;padding:10px 14px;border-radius:14px;background:var(--box);white-space:pre-wrap;font-size:.9rem}
+img.logo{background:none}
+
+/* jawab ki formatting */
+.msg.model{min-width:0;line-height:1.7}.msg.model :is(h1,h2,h3){font-size:1.1rem;margin:16px 0 6px}
+.msg.model ul{list-style:disc}.msg.model :is(ul,ol){padding-left:22px;margin:6px 0}
+.msg pre{line-height:1.5;font-size:.86rem}code{font-family:Consolas,monospace;background:var(--hover);border-radius:5px;padding:1px 5px}pre code{background:none;padding:0}
+.table{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #8886;padding:7px 10px;text-align:left}
+hr{border:0;border-top:1px solid var(--hover)}

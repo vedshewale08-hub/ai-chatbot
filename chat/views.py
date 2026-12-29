@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
-from .ai import AIError, stream_reply, transcribe
+from .ai import AIError, available, double_check, stream_reply, transcribe
 from .files import read_upload
 from .forms import SignupForm
 from .models import Conversation, Message
@@ -31,7 +31,7 @@ def home(request):
     request.session["ip"] = forwarded.split(",")[0].strip()
     name = request.user.first_name or request.user.username.split("@")[0]
     name = "".join(c for c in name.split(".")[0] if not c.isdigit()).strip("_-").title() or "there"
-    return render(request, "chat.html", {"name": name})
+    return render(request, "chat.html", {"name": name, "models": available()})
 
 
 def signup(request):
@@ -200,3 +200,17 @@ class Library(APIView):
     def get(self, request):
         files = Message.objects.filter(conversation__user=request.user).exclude(file_name="")
         return Response(list(files.order_by("-id").values("file_name", "conversation_id")[:50]))
+
+
+class Check(APIView):
+    throttle_classes = [ChatThrottle]
+
+    def post(self, request, pk):
+        answer = get_object_or_404(Message, pk=pk, role="model", conversation__user=request.user)
+        question = answer.conversation.messages.filter(role="user", id__lt=answer.id).last()
+        try:
+            text, model = double_check(question.content if question else "", answer.content,
+                                       str(request.data.get("model", "")))
+        except AIError as error:
+            return Response({"detail": str(error)}, status=502)
+        return Response({"text": text, "model": model})
